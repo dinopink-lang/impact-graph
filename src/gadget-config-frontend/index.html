@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Stale links gadget — edit view (configuration).
+     Rendered from the `gadget-config` resource (manifest `edit` of the
+     dashboard gadget). One text field: the project key to check.
+     The bundled index.js (built from src/gadget-config-src/ with
+     esbuild) saves it with view.submit({ projectKey }). No external
+     CDN or runtime dependency. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Configure stale links gadget</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <h1>Stale links in this project</h1>
+      <p class="hint">Which Jira project should this gadget check? It lists done issues that Confluence pages still link to.</p>
+      <label for="project-key">Project key</label>
+      <input id="project-key" type="text" value="CLSD" autocomplete="off" spellcheck="false" />
+      <div id="toolbar">
+        <button id="save-btn" type="button">Save</button>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+    <script src="index.js"></script>
+  </body>
+</html>

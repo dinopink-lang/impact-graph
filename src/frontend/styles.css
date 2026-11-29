@@ -1,0 +1,274 @@
+/* Impact Graph for Jira — Custom UI styles.
+   Plain CSS, Atlassian-like palette. The panel runs inside the Forge
+   iframe, so everything here is local (no web fonts, no CDN). */
+
+/* The `hidden` attribute must win over display rules below (e.g.
+/* `.toolbar` and `.tabs` set display:flex, which would otherwise
+   override `hidden` and show an empty bar before the first load). */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: 12px 16px 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #172b4d;
+  background: #fff;
+  font-size: 14px;
+}
+
+h1 {
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+
+.summary {
+  color: #5e6c84;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.status {
+  color: #5e6c84;
+  font-size: 13px;
+  padding: 8px 0;
+}
+
+.status.error {
+  color: #de350b;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 10px;
+}
+
+.toolbar button {
+  border: 1px solid #dfe1e6;
+  background: #fafbfc;
+  color: #172b4d;
+  border-radius: 3px;
+  padding: 5px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.toolbar button:hover {
+  background: #f4f5f7;
+}
+
+/* A disabled toolbar button (while a load is in flight) must look
+   unclickable — otherwise the user keeps clicking and queues loads. */
+.toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.toolbar button:disabled:hover {
+  background: #fafbfc;
+}
+
+.counts {
+  color: #5e6c84;
+  font-size: 13px;
+}
+
+/* Tabs: Graph (default) and Stale Links. Plain buttons with an active
+   underline — no framework needed. */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 12px;
+  border-bottom: 1px solid #dfe1e6;
+}
+
+.tab {
+  border: none;
+  background: none;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #5e6c84;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab:hover {
+  color: #172b4d;
+}
+
+.tab.active {
+  color: #0747a6;
+  border-bottom-color: #0747a6;
+  font-weight: 600;
+}
+
+.tab-count {
+  color: #de350b;
+  font-weight: 700;
+}
+
+.graph-wrap {
+  overflow-x: auto;
+  border: 1px solid #dfe1e6;
+  border-radius: 6px;
+  background: #fafbfc;
+}
+
+.graph-wrap svg {
+  display: block;
+}
+
+/* Keyboard focus on a graph node: the <g> is focusable (tabindex="0",
+   role="button") — a focused node must be OBVIOUS, not a 1px guess.
+   SVG <g> elements honour outline in modern browsers. */
+.graph-wrap svg g[role="button"]:focus-visible {
+  outline: 2px solid #0052cc;
+  outline-offset: 2px;
+}
+
+.edge-label {
+  font-size: 11px;
+  fill: #5e6c84;
+  paint-order: stroke;
+  stroke: #fafbfc;
+  stroke-width: 3px;
+}
+
+.node-key {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #172b4d;
+}
+
+.node-summary {
+  font-size: 12px;
+  fill: #5e6c84;
+}
+
+.node-status {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.node-stale {
+  font-size: 10px;
+  font-weight: 700;
+  fill: #fff;
+}
+
+.node-assignee {
+  font-size: 11px;
+  fill: #5e6c84;
+}
+
+.node-assignee-unassigned {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #974f0c;
+}
+
+.node-noowner {
+  font-size: 10px;
+  font-weight: 700;
+  fill: #fff;
+}
+
+/* Downstream impact line (fifth line of a node card): "Affects N
+   issue(s)". Same grey as the summary so it reads as a derived stat,
+   not as a status. */
+.node-affects {
+  font-size: 11px;
+  fill: #5e6c84;
+}
+
+/* Read-failure warning (fifth line of a node card, replaces "Affects"
+   when the issue's own read failed — the number would only be a lower
+   bound). Amber, same family as "Unassigned". */
+.node-warn {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #974f0c;
+}
+
+.legend {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #5e6c84;
+}
+
+.legend .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin: 0 4px 0 12px;
+  vertical-align: -1px;
+}
+
+.legend .swatch:first-child {
+  margin-left: 0;
+}
+
+/* What "Affects" means, one line under the legend. */
+.affects-note {
+  font-size: 12px;
+  color: #5e6c84;
+  margin: 4px 0 0;
+}
+
+.details {
+  margin-top: 14px;
+  /* A wide details table (8 columns) must scroll inside its own box on
+     a narrow panel instead of pushing the whole panel wider. */
+  overflow-x: auto;
+}
+
+.details h2 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+
+.details table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.details th,
+.details td {
+  border: 1px solid #dfe1e6;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.details th {
+  background: #f4f5f7;
+}
+
+.stale-yes {
+  color: #de350b;
+  font-weight: 700;
+}
+
+.stale-no {
+  color: #5e6c84;
+}
+
+/* "Unassigned" in the details table — same amber as the node badge. */
+.unassigned {
+  color: #974f0c;
+  font-weight: 600;
+}
+
+/* Team name under the assignee in the details table (Teamwork Graph,
+   M1) — small grey second line, same as the summary colour. */
+.details .team {
+  display: block;
+  font-size: 12px;
+  color: #5e6c84;
+}

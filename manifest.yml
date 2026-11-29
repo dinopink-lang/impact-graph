@@ -1,0 +1,156 @@
+# Impact Graph for Jira — manifest app asli (Codegeist 2026).
+#
+# Keputusan desain (GOAL.md 2026-11-25, final):
+# - Issue panel memakai Custom UI karena UI Kit tidak punya komponen
+#   graph/node; peta interaktif adalah visual inti app. Larangan Custom UI
+#   di AGENTS.md template spike TIDAK berlaku di sini — itu aturan
+#   template, bukan aturan Atlassian. (Catatan teknis: untuk Custom UI
+#   properti `render` memang tidak dipakai — resource statis sudah cukup;
+#   `forge lint` menolak nilai `render: custom`.)
+# - Semua scope dideklarasikan di v1.0.0 supaya tidak bolak-balik major
+#   version. Total 6 scope, di bawah batas 50/app. Scope yang dulu
+#   dideklarasikan tapi grep membuktikan TIDAK PERNAH dipakai di src/
+#   DIHAPUS di v2.8.0: read:graph:issue-comment:jira,
+#   read:graph:page:confluence, read:graph:goal:atlassian (tidak ada
+#   query TWG komentar/halaman/goal di kode) dan
+#   read:confluence-content.all (jalur baca Confluence langsung diblokir
+#   Forge lintas-produk — app memakai remotelink Jira; terbukti di spike
+#   v7.0.0/v7.1.0). read:graph:team:atlassian DIPERTAHANKAN — dipakai
+#   fetchTeamsByAccount (atlassianUserInTeams) sejak v2.7.0 M1.
+#   Penghapusan scope = major version: deploy v2.8.0 butuh
+#   --approve MAJOR_VERSION_RULE + install --upgrade --confirm-scopes.
+# - TANPA lisensi dan TANPA listing Marketplace: app ini memakai jalur
+#   installation link. Sekali ada lisensi/listing, link instalasi tidak
+#   bisa lagi dibuat (jebakan yang dicatat di GOAL.md gap #6).
+modules:
+  jira:issuePanel:
+    - key: impact-graph-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: Impact Graph
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:dashboardGadget:
+    # Dashboard gadget "Stale links in this project" (review round 2,
+    # butir 7 — disetujui ca 2026-11-27 ~00:01 WITA). Custom UI, resolver
+    # yang sama dengan panel (getProjectStaleLinks). TIDAK butuh scope
+    # baru: JQL + remotelink sudah tercakup read:jira-work.
+    # Konfigurasi (v2.8.0): properti `edit` di bawah ini — BUKAN modul
+    # `jira:dashboardGadgetConfiguration` (modul itu TIDAK ADA;
+    # diverifikasi dari dokumen resmi Atlassian
+    # developer.atlassian.com/platform/forge/manifest-reference/modules/
+    # jira-dashboard-gadget/ — konfigurasi gadget adalah `edit.resource`
+    # di modul gadget itu sendiri, disimpan otomatis sebagai dashboard
+    # item properties saat edit view memanggil view.submit(data), lalu
+    # disampaikan ke view lewat context.extension.gadgetConfiguration).
+    # Edit view: resource `gadget-config` (text field project key +
+    # save). Nilai default bila belum pernah dikonfigurasi = CLSD
+    # (resolver default).
+    # PERILAKU PLATFORM — 1x SAVE WAJIB (terbukti live, verifikasi
+    # browser v3.0.0, 2026-11-27 07:48 UTC + komunitas developer
+    # Atlassian): gadget yang mendeklarasikan `edit` dianggap Jira
+    # "belum dikonfigurasi" sampai konfigurasinya disimpan SEKALI —
+    # Jira menampilkan placeholder-nya sendiri ("This gadget hasn't
+    # been configured yet...") INSTEAD OF view, jadi fallback CLSD di
+    # view TIDAK PERNAH sempat jalan pada pemuatan pertama. Setelah
+    # Save pertama (form sudah terisi CLSD), gadget jalan normal dan
+    # konfigurasinya tersimpan. TIDAK ADA field manifest untuk
+    # konfigurasi default/awal (tabel properti resmi tidak punya) —
+    # jadi 1x Save adalah langkah setup yang didokumentasikan, bukan
+    # bug yang bisa diperbaiki dari kode. Dashboard demo (id 10100)
+    # SUDAH disimpan dengan CLSD (07:48 UTC), jadi jalan normal.
+    # Edit view menutup sendiri setelah Save berhasil (view.close()).
+    - key: impact-graph-stale-links-gadget
+      title: Stale links in this project
+      description: Done Jira issues that Confluence pages still link to.
+      resource: gadget
+      resolver:
+        function: resolver
+      edit:
+        resource: gadget-config
+      thumbnail: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: work-context-guide
+      name: Work Context Guide
+      description: Answers who is working on what, and what breaks if an issue changes.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - What am I working on right now?
+        - What breaks if I change this issue?
+      actions:
+        - whos-working-on
+        - blast-radius
+  action:
+    - key: whos-working-on
+      name: Who is working on what
+      function: whosWorkingOn
+      actionVerb: GET
+      description: |
+        Lists the Jira work items a person is assigned to, with status.
+        Use it for "what am I working on" or "what is X working on". Leave person empty for the user asking.
+      inputs:
+        person:
+          title: Person
+          type: string
+          required: false
+          description: A person's name or email. Leave empty to mean the user who is asking.
+    # Blast radius (ide no. 1 ca, 2026-11-27): "what breaks if I change
+    # X?" — reuses the panel's getGraphData traversal (src/graph-data.js),
+    # so the answer always agrees with the graph. No new scope: Jira
+    # REST issuelinks + remotelink are already covered by read:jira-work.
+    # NOTE on "no new module": this adds an `action` + `function` entry
+    # — that IS the feature (a Rovo action cannot exist without them).
+    # No new scope and no new product module (issuePanel / gadget /
+    # anything else) was added. Like the gadget in v2.3.0, a new action
+    # may need `forge install --upgrade` before Rovo lists it — the
+    # parent verifies that in the browser; this task runs no install.
+    - key: blast-radius
+      name: Blast radius of an issue
+      function: blastRadius
+      actionVerb: GET
+      description: |
+        Lists the issues affected if a Jira issue changes: every issue
+        reachable from it through issue links, with status and hop.
+        Use it for "what breaks if I change X", "what depends on X",
+        or "blast radius of X". Needs an issue key, for example CLSD-6.
+      inputs:
+        issue:
+          title: Issue
+          type: string
+          required: true
+          description: The Jira issue key, for example CLSD-6.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: whosWorkingOn
+      handler: index.whosWorkingOn
+    - key: blastRadius
+      handler: index.blastRadius
+resources:
+  - key: main
+    path: src/frontend
+  - key: gadget
+    path: src/gadget-frontend
+  - key: gadget-config
+    path: src/gadget-config-frontend
+  - key: agent-prompt
+    path: prompts
+permissions:
+  scopes:
+    # Teamwork Graph (curated queries: user / issue / status / tim).
+    # Semua query memakai nama operasi [company]_[operation], mis.
+    # wiwok_assignedWork — query anonim ditolak.
+    - 'read:graph:user:atlassian'
+    - 'read:graph:issue:jira'
+    - 'read:graph:issue-status:jira'
+    - 'read:graph:team:atlassian'
+    # Jira REST (Blast Radius via issuelinks + Stale-Link via remotelink,
+    # dan pencarian user untuk aksi Rovo).
+    - 'read:jira-user'
+    - 'read:jira-work'
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/72ff3356-bf96-4af7-8f69-dce8cb625a7b

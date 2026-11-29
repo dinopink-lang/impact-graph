@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Impact Graph for Jira — Custom UI shell.
+     The graph itself is plain SVG rendered by the bundled index.js (built
+     from src/frontend-src/ with esbuild). No external CDN or runtime
+     dependency: everything the panel needs is inside this resource. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Impact Graph</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="header">
+        <h1>Impact Graph</h1>
+        <div id="summary" class="summary"></div>
+      </div>
+      <div id="status" class="status">Loading Impact Graph…</div>
+      <div id="toolbar" class="toolbar" hidden>
+        <button id="reset-btn" type="button">Back to start issue</button>
+        <button id="refresh-btn" type="button">Refresh</button>
+        <span id="counts" class="counts"></span>
+      </div>
+      <div id="tabs" class="tabs" hidden>
+        <button id="tab-graph" type="button" class="tab active">Graph</button>
+        <button id="tab-stale" type="button" class="tab">Stale Links <span id="stale-count" class="tab-count"></span></button>
+      </div>
+      <div id="graph-wrap" class="graph-wrap"></div>
+      <div id="details" class="details"></div>
+      <div id="stale-view" class="details" hidden></div>
+    </div>
+    <script src="index.js"></script>
+  </body>
+</html>

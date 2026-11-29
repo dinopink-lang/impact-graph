@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Stale links gadget — Custom UI shell.
+     The list is rendered by the bundled index.js (built from
+     src/gadget-src/ with esbuild). No external CDN or runtime
+     dependency: everything the gadget needs is inside this resource. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stale links in this project</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <h1>Stale links in this project</h1>
+      <div id="status" class="status">Loading…</div>
+      <div id="toolbar">
+        <button id="refresh-btn" type="button">Refresh</button>
+      </div>
+      <div id="list"></div>
+    </div>
+    <script src="index.js"></script>
+  </body>
+</html>

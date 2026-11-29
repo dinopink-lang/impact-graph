@@ -1,0 +1,60 @@
+/* Stale links gadget — Custom UI styles.
+   Plain CSS, Atlassian-like palette (same as the issue panel). The
+   gadget runs inside the Forge iframe, so everything here is local
+   (no web fonts, no CDN). */
+
+body {
+  margin: 0;
+  padding: 12px 16px 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #172b4d;
+  background: #fff;
+  font-size: 14px;
+}
+
+h1 {
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+
+.status {
+  color: #5e6c84;
+  font-size: 13px;
+  padding: 8px 0;
+}
+
+.status.error {
+  color: #de350b;
+}
+
+#toolbar {
+  margin: 4px 0 8px;
+}
+
+#toolbar button {
+  border: 1px solid #dfe1e6;
+  background: #fafbfc;
+  color: #172b4d;
+  border-radius: 3px;
+  padding: 5px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#toolbar button:hover {
+  background: #f4f5f7;
+}
+
+#list ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+#list li {
+  margin-bottom: 6px;
+}
+
+#list p {
+  color: #5e6c84;
+  font-size: 13px;
+}
